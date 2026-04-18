@@ -11,8 +11,14 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 import datetime
+import os
+import sys
 
-OUTPUT_PATH = "/home/runner/work/networking-nplus-ccna/networking-nplus-ccna/Complete_Networking_Mastery_Tutorial.docx"
+_DEFAULT_OUTPUT = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "Complete_Networking_Mastery_Tutorial.docx",
+)
+OUTPUT_PATH = sys.argv[1] if len(sys.argv) > 1 else _DEFAULT_OUTPUT
 FONT_BODY = "Calibri"
 FONT_CODE = "Courier New"
 
@@ -1159,8 +1165,8 @@ def chapter5(doc):
     body(doc, "Switching is at the heart of modern LAN design. VLANs allow network administrators to logically segment a physical network, improving security, performance, and manageability. This chapter covers the complete switching feature set tested on the CCNA 200-301 exam: VLANs, trunking, inter-VLAN routing, Spanning Tree Protocol, EtherChannel, and port security.")
 
     add_h2(doc, "Switch Initial Configuration")
-    body(doc, "Before configuring VLANs and trunks, a switch should be secured with basic configuration including hostname, passwords, and SSH access.")
-    code_block(doc, "! ── Basic Switch Hardening ───────────────────────────────\nSwitch> enable\nSwitch# configure terminal\nSwitch(config)# hostname SW1\nSW1(config)# no ip domain-lookup\n\n! Secure console line\nSW1(config)# line console 0\nSW1(config-line)# password Cisco123!\nSW1(config-line)# login\nSW1(config-line)# exec-timeout 10 0\nSW1(config-line)# logging synchronous\nSW1(config-line)# exit\n\n! Enable secret (privileged EXEC password – MD5 hashed)\nSW1(config)# enable secret Cisco@Enable1!\n\n! Configure SSH\nSW1(config)# ip domain-name lab.local\nSW1(config)# crypto key generate rsa modulus 2048\nSW1(config)# ip ssh version 2\nSW1(config)# username admin privilege 15 secret Admin@Pass1!\nSW1(config)# line vty 0 15\nSW1(config-line)# transport input ssh\nSW1(config-line)# login local\nSW1(config-line)# exec-timeout 15 0\nSW1(config-line)# exit\n\n! Management SVI\nSW1(config)# interface Vlan1\nSW1(config-if)# ip address 192.168.1.10 255.255.255.0\nSW1(config-if)# no shutdown\nSW1(config)# ip default-gateway 192.168.1.1\n\n! Service settings\nSW1(config)# service password-encryption\nSW1(config)# banner motd # Authorized access only! #\nSW1(config)# end\nSW1# copy running-config startup-config")
+    body(doc, "Before configuring VLANs and trunks, a switch should be secured with basic configuration including hostname, passwords, and SSH access. All credentials shown below are examples for lab use only — always use strong, unique passwords in production environments.")
+    code_block(doc, "! ── Basic Switch Hardening ───────────────────────────────\n! NOTE: Use strong, unique passwords in production. Lab examples only.\nSwitch> enable\nSwitch# configure terminal\nSwitch(config)# hostname SW1\nSW1(config)# no ip domain-lookup\n\n! Secure console line\nSW1(config)# line console 0\nSW1(config-line)# password Cisco123!\nSW1(config-line)# login\nSW1(config-line)# exec-timeout 10 0\nSW1(config-line)# logging synchronous\nSW1(config-line)# exit\n\n! Enable secret (privileged EXEC password – MD5 hashed)\nSW1(config)# enable secret Cisco@Enable1!\n\n! Configure SSH\nSW1(config)# ip domain-name lab.local\nSW1(config)# crypto key generate rsa modulus 2048\nSW1(config)# ip ssh version 2\nSW1(config)# username admin privilege 15 secret Admin@Pass1!\nSW1(config)# line vty 0 15\nSW1(config-line)# transport input ssh\nSW1(config-line)# login local\nSW1(config-line)# exec-timeout 15 0\nSW1(config-line)# exit\n\n! Management SVI\nSW1(config)# interface Vlan1\nSW1(config-if)# ip address 192.168.1.10 255.255.255.0\nSW1(config-if)# no shutdown\nSW1(config)# ip default-gateway 192.168.1.1\n\n! NOTE: 'service password-encryption' uses weak Type 7 (reversible) encryption.\n! It obfuscates passwords in the config but is NOT secure on its own.\n! Always use 'enable secret' (MD5/Type 5) or 'username ... secret' (SHA/Type 9)\n! for privileged access passwords in production deployments.\nSW1(config)# service password-encryption\nSW1(config)# banner motd # Authorized access only! #\nSW1(config)# end\nSW1# copy running-config startup-config")
 
     add_h2(doc, "VLANs – Virtual Local Area Networks")
     body(doc, "A VLAN is a logical broadcast domain created within a switch (or across multiple switches). Devices in the same VLAN can communicate directly at Layer 2 regardless of which physical switch port they are connected to. Devices in different VLANs cannot communicate without a Layer 3 device (router or Layer 3 switch).")
@@ -1544,12 +1550,15 @@ def chapter8(doc):
     callout(doc, 'lab', '🖥  Lab 8.1 – Wireless with WPA2 in Packet Tracer', [
         "Topology: Router -- Switch -- Access Point (AP) --- Wireless PC (Laptop)",
         "",
+        "NOTE: All passwords in this tutorial are for lab/educational use only.",
+        "  Never use example credentials in production. Use a password manager.",
+        "",
         "Step 1: Place a Linksys WRT300N wireless router or Cisco AP in workspace.",
         "Step 2: Connect AP to the switch via Ethernet.",
         "Step 3: Click AP → Config tab → Port 1 (or Wireless).",
         "  SSID: CorpWiFi",
         "  Security: WPA2",
-        "  Passphrase: Secure@Pass1",
+        "  Passphrase: [choose a strong unique passphrase for your lab session]",
         "",
         "Step 4: Add a Laptop to workspace.",
         "  Click Laptop → Physical tab → Add wireless NIC card (PT-LAPTOP-NM-1W).",
